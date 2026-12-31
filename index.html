@@ -96,8 +96,9 @@
 
     // Yaha aafno Firebase Config halnuhos (step tala cha)
     const firebaseConfig = {
-        databaseURL: https://console.firebase.google.com/project/sharingandcaring-9adbe/database/sharingandcaring-9adbe-default-rtdb/data/~2F?fb_gclid=CjwKCAiA9NLZBhBGEiwAQgKKcsWPz-ItoMPHzmaVOhm8Sai15nzBWqvPaFuzKevgxpJLiaKKhNnZCBoCg6oQAvD_BwE&fb_utm_campaign=Cloud-SS-DR-Firebase-FY26-global-gsem-1713590&fb_utm_content=text-ad&fb_utm_medium=cpc&fb_utm_source=google&fb_utm_term=KW_firebase%20console};
-
+const firebaseConfig = {
+    databaseURL: "https://sharingandcaring-9adbe-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const usersRef = ref(db, 'users');
