@@ -131,16 +131,52 @@ const firebaseConfig = {
     };
 
     // Real-time ma sabai ko number dekhaune
-    onValue(usersRef, (snapshot) => {
-        const listDiv = document.getElementById('userList');
-        listDiv.innerHTML = '';
+   let allUsers = [];
 
-        if (!snapshot.exists()) {
-            listDiv.innerHTML = '<div class="empty">Ahile samma koi add bhayeko chaina.</div>';
-            return;
-        }
+function renderUserList(list) {
+    const listDiv = document.getElementById('userList');
+    if (!listDiv) return;
 
-        const data = snapshot.val();
+    if (!list.length) {
+        listDiv.innerHTML = '<div class="empty">Ahile samma koi add bhayeko chaina.</div>';
+        return;
+    }
+
+    listDiv.innerHTML = list.map(user => `
+        <div class="user-card">
+            <div>
+                <div class="user-name">${user.name}</div>
+                <div class="user-phone">+${user.phone}</div>
+            </div>
+            <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
+        </div>
+    `).join('');
+}
+
+window.filterList = function() {
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    if (!q) {
+        renderUserList(allUsers);
+        return;
+    }
+    const filtered = allUsers.filter(u =>
+        String(u.name || '').toLowerCase().includes(q) ||
+        String(u.phone || '').toLowerCase().includes(q)
+    );
+    renderUserList(filtered);
+};
+
+// Real-time ma sabai ko number dekhaune
+onValue(usersRef, (snapshot) => {
+    if (!snapshot.exists()) {
+        allUsers = [];
+        renderUserList([]);
+        return;
+    }
+    const data = snapshot.val();
+    allUsers = Object.values(data).reverse();
+    renderUserList(allUsers);
+});
         // Naya add gareko mathi dekhaune
         const items = Object.values(data).reverse();
 
