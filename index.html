@@ -102,11 +102,26 @@
             align-items: center;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
+        .user-card.pinned {
+            border: 2px solid #075e54;
+            background-color: #f2fbf7;
+        }
         .user-name {
             font-size: 16px;
             font-weight: 700;
             color: #111;
             margin-bottom: 3px;
+        }
+        .pin-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #075e54;
+            background: #d8f3e6;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
         }
         .user-phone {
             font-size: 13px;
@@ -169,23 +184,47 @@
     const db = getDatabase(app);
     const usersRef = ref(db, 'users');
 
+    const PINNED_PHONE = '9779825944444';
     let allUsers = [];
+
+    function normalizePhone(raw) {
+        let digits = String(raw || '').replace(/[^0-9]/g, '');
+        if (digits.length === 10) {
+            digits = '977' + digits;
+        }
+        return digits;
+    }
+
+    function isPinnedUser(user) {
+        return String(user.phone || '').replace(/[^0-9]/g, '') === PINNED_PHONE;
+    }
+
+    function sortWithPinnedTop(list) {
+        return [...list].sort((a, b) => {
+            const aPinned = isPinnedUser(a) ? 0 : 1;
+            const bPinned = isPinnedUser(b) ? 0 : 1;
+            return aPinned - bPinned;
+        });
+    }
 
     // Data Save garne function
     window.addUser = function() {
         const nameInput = document.getElementById('name');
         const phoneInput = document.getElementById('phone');
         const name = nameInput.value.trim();
-        let phone = phoneInput.value.trim().replace(/[^0-9]/g, '');
+        const phone = normalizePhone(phoneInput.value);
 
         if (!name || phone.length < 10) {
             alert('Kripaya sahi naam ra 10-digit WhatsApp number halnuhos!');
             return;
         }
 
-        // Yadi 977 agadi chhaina bhane aafai thapne
-        if (phone.length === 10) {
-            phone = '977' + phone;
+        const alreadyExists = allUsers.some(u =>
+            String(u.phone || '').replace(/[^0-9]/g, '') === phone
+        );
+        if (alreadyExists) {
+            alert('This number already exists in the list!');
+            return;
         }
 
         push(usersRef, {
@@ -210,15 +249,20 @@
             return;
         }
 
-        listDiv.innerHTML = list.map(user => `
-            <div class="user-card">
-                <div>
-                    <div class="user-name">${user.name}</div>
-                    <div class="user-phone">+${user.phone}</div>
+        const ordered = sortWithPinnedTop(list);
+
+        listDiv.innerHTML = ordered.map(user => {
+            const pinned = isPinnedUser(user);
+            return `
+                <div class="user-card ${pinned ? 'pinned' : ''}">
+                    <div>
+                        <div class="user-name">${user.name}${pinned ? '<span class="pin-badge">Pinned</span>' : ''}</div>
+                        <div class="user-phone">+${user.phone}</div>
+                    </div>
+                    <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
                 </div>
-                <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
     // Search/Filter garne function
@@ -243,8 +287,7 @@
             return;
         }
         const data = snapshot.val();
-        allUsers = Object.values(data).reverse();
-        // Search box ma kei lekheko bhaye tehi anusaar filter rakhne
+        allUsers = sortWithPinnedTop(Object.values(data).reverse());
         window.filterList();
     });
 </script>
