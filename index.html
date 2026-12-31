@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Directory - Connect</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f2f5; padding: 15px; color: #333; }
+        .container { max-width: 480px; margin: auto; }
+        
+        .header {
+            background: #075E54;
+            color: white;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .add-btn {
+            width: 100%;
+            background: #075E54;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .list-title { margin: 15px 0 10px; font-size: 16px; font-weight: bold; color: #444; }
+        .user-card {
+            background: white;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .user-info h4 { font-size: 16px; color: #111; }
+        .user-info p { font-size: 13px; color: #666; }
+        .wa-btn {
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .empty { text-align: center; color: #888; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>WhatsApp Connect List</h2>
+        <p>Aafno naam ra number rakhnuhos</p>
+    </div>
+    
+    <div class="card">
+        <input type="text" id="name" placeholder="Tapai ko Naam (e.g. Ram Thapa)">
+        <input type="tel" id="phone" placeholder="WhatsApp Number (e.g. 9841000000)">
+        <button class="add-btn" onclick="addUser()">+ List ma Add Garnuhos</button>
+    </div>
+
+    <div class="list-title">Sathi / Member Haru (Click garera bolnuhos):</div>
+    <div id="userList">
+        <div class="empty">Load hudai cha...</div>
+    </div>
+</div>
+
+<!-- Firebase SDK (Free Live Database) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // Yaha aafno Firebase Config halnuhos (step tala cha)
+    const firebaseConfig = {
+        databaseURL: https://console.firebase.google.com/project/sharingandcaring-9adbe/database/sharingandcaring-9adbe-default-rtdb/data/~2F?fb_gclid=CjwKCAiA9NLZBhBGEiwAQgKKcsWPz-ItoMPHzmaVOhm8Sai15nzBWqvPaFuzKevgxpJLiaKKhNnZCBoCg6oQAvD_BwE&fb_utm_campaign=Cloud-SS-DR-Firebase-FY26-global-gsem-1713590&fb_utm_content=text-ad&fb_utm_medium=cpc&fb_utm_source=google&fb_utm_term=KW_firebase%20console};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const usersRef = ref(db, 'users');
+
+    // Data Save garne function
+    window.addUser = function() {
+        const name = document.getElementById('name').value.trim();
+        let phone = document.getElementById('phone').value.trim().replace(/[^0-9]/g, '');
+
+        if (!name || phone.length < 10) {
+            alert("Kripaya sahi Naam ra 10 digit ko Number halnuhos!");
+            return;
+        }
+
+        // Yadi agadi 977 chaina bhane aafai thapne
+        if (phone.length === 10) {
+            phone = "977" + phone;
+        }
+
+        push(usersRef, {
+            name: name,
+            phone: phone,
+            time: Date.now()
+        }).then(() => {
+            document.getElementById('name').value = '';
+            document.getElementById('phone').value = '';
+            alert("Tapaiko number list ma save bhayo!");
+        }).catch((err) => {
+            alert("Error: " + err.message);
+        });
+    };
+
+    // Real-time ma sabai ko number dekhaune
+    onValue(usersRef, (snapshot) => {
+        const listDiv = document.getElementById('userList');
+        listDiv.innerHTML = '';
+
+        if (!snapshot.exists()) {
+            listDiv.innerHTML = '<div class="empty">Ahile samma koi add bhayeko chaina.</div>';
+            return;
+        }
+
+        const data = snapshot.val();
+        // Naya add gareko mathi dekhaune
+        const items = Object.values(data).reverse();
+
+        items.forEach(user => {
+            const waLink = `https://wa.me/${user.phone}?text=${encodeURIComponent("Namaste " + user.name + " ji, maile website bata tapaiko number bheteko!")}`;
+            
+            listDiv.innerHTML += `
+                <div class="user-card">
+                    <div class="user-info">
+                        <h4>${escapeHtml(user.name)}</h4>
+                        <p>+${escapeHtml(user.phone)}</p>
+                    </div>
+                    <a href="${waLink}" target="_blank" class="wa-btn">Chat</a>
+                </div>
+            `;
+        });
+    });
+
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]);
+    }
+</script>
+
+</body>
+</html>
