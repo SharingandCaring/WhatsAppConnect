@@ -102,26 +102,11 @@
             align-items: center;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
-        .user-card.pinned {
-            border: 2px solid #075e54;
-            background-color: #f2fbf7;
-        }
         .user-name {
             font-size: 16px;
             font-weight: 700;
             color: #111;
             margin-bottom: 3px;
-        }
-        .pin-badge {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 700;
-            color: #075e54;
-            background: #d8f3e6;
-            padding: 2px 7px;
-            border-radius: 10px;
-            margin-left: 6px;
-            vertical-align: middle;
         }
         .user-phone {
             font-size: 13px;
@@ -227,70 +212,4 @@
             return;
         }
 
-        push(usersRef, {
-            name: name,
-            phone: phone,
-            timestamp: Date.now()
-        }).then(() => {
-            nameInput.value = '';
-            phoneInput.value = '';
-        }).catch((error) => {
-            alert('Error: ' + error.message);
-        });
-    };
-
-    // List dekhaune function
-    function renderUserList(list) {
-        const listDiv = document.getElementById('userList');
-        if (!listDiv) return;
-
-        if (!list.length) {
-            listDiv.innerHTML = '<div class="empty">Kunai naam ya number bhetiyena.</div>';
-            return;
-        }
-
-        const ordered = sortWithPinnedTop(list);
-
-        listDiv.innerHTML = ordered.map(user => {
-            const pinned = isPinnedUser(user);
-            return `
-                <div class="user-card ${pinned ? 'pinned' : ''}">
-                    <div>
-                        <div class="user-name">${user.name}${pinned ? '<span class="pin-badge">Pinned</span>' : ''}</div>
-                        <div class="user-phone">+${user.phone}</div>
-                    </div>
-                    <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // Search/Filter garne function
-    window.filterList = function() {
-        const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-        if (!q) {
-            renderUserList(allUsers);
-            return;
-        }
-        const filtered = allUsers.filter(u =>
-            String(u.name || '').toLowerCase().includes(q) ||
-            String(u.phone || '').toLowerCase().includes(q)
-        );
-        renderUserList(filtered);
-    };
-
-    // Real-time ma sabai ko number dekhaune
-    onValue(usersRef, (snapshot) => {
-        if (!snapshot.exists()) {
-            allUsers = [];
-            renderUserList([]);
-            return;
-        }
-        const data = snapshot.val();
-        allUsers = sortWithPinnedTop(Object.values(data).reverse());
-        window.filterList();
-    });
-</script>
-
-</body>
-</html>
+        push(usersRef
