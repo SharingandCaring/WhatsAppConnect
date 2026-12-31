@@ -5,84 +5,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WhatsApp Directory - Connect</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body { background: #f0f2f5; padding: 15px; color: #333; }
-        .container { max-width: 480px; margin: auto; }
-        
-        .header {
-            background: #075E54;
-            color: white;
-            padding: 20px;
-            border-radius: 12px 12px 0 0;
-            text-align: center;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f8;
+            color: #222;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
         }
         .card {
-            background: white;
-            padding: 20px;
-            border-radius: 0 0 12px 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
             margin-bottom: 20px;
         }
-        
-        input {
+        .header {
+            background-color: #075e54;
+            color: #ffffff;
+            text-align: center;
+            padding: 22px 15px;
+        }
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .form-body {
+            padding: 18px;
+        }
+        input[type="text"],
+        input[type="tel"] {
             width: 100%;
-            padding: 12px;
+            padding: 12px 14px;
             margin-bottom: 12px;
-            border: 1px solid #ddd;
+            border: 1px solid #d0d7de;
             border-radius: 8px;
             font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #075e54;
         }
         .add-btn {
             width: 100%;
-            background: #075E54;
-            color: white;
+            background-color: #075e54;
+            color: #ffffff;
             border: none;
-            padding: 12px;
+            padding: 13px;
             border-radius: 8px;
             font-size: 16px;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
+            transition: background-color 0.2s;
         }
-        
-        .list-title { margin: 15px 0 10px; font-size: 16px; font-weight: bold; color: #444; }
+        .add-btn:hover {
+            background-color: #064c44;
+        }
+        .search-box {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            background-color: #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .list-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #333;
+        }
         .user-card {
-            background: white;
+            background: #ffffff;
             padding: 14px 16px;
             border-radius: 10px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
-        .user-info h4 { font-size: 16px; color: #111; }
-        .user-info p { font-size: 13px; color: #666; }
-        .wa-btn {
-            background: #25D366;
-            color: white;
+        .user-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 3px;
+        }
+        .user-phone {
+            font-size: 13px;
+            color: #666;
+        }
+        .chat-btn {
+            background-color: #25d366;
+            color: #ffffff;
             text-decoration: none;
-            padding: 8px 14px;
+            padding: 8px 16px;
             border-radius: 20px;
             font-size: 14px;
-            font-weight: bold;
+            font-weight: 600;
+            transition: background-color 0.2s;
         }
-        .empty { text-align: center; color: #888; padding: 20px; }
+        .chat-btn:hover {
+            background-color: #1ebe57;
+        }
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="header">
-        <h2>WhatsApp Connect List</h2>
-        <p>Aafno naam ra number rakhnuhos</p>
-    </div>
-    
     <div class="card">
-        <input type="text" id="name" placeholder="Tapai ko Naam (e.g. Ram Thapa)">
-        <input type="tel" id="phone" placeholder="WhatsApp Number (e.g. 9841000000)">
-        <button class="add-btn" onclick="addUser()">+ List ma Add Garnuhos</button>
+        <div class="header">
+            <h1>WhatsApp Connect List</h1>
+            <p>Aafno naam ra number rakhnuhos</p>
+        </div>
+        <div class="form-body">
+            <input type="text" id="name" placeholder="Tapai ko Naam (e.g. Ram Thapa)">
+            <input type="tel" id="phone" placeholder="WhatsApp Number (e.g. 9841000000)">
+            <button class="add-btn" onclick="addUser()">+ List ma Add Garnuhos</button>
+        </div>
     </div>
-<input type="text" id="searchInput" onkeyup="filterList()" placeholder="🔍 Naam ya number khojnuhos..." style="width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;">
+
+    <input type="text" id="searchInput" class="search-box" onkeyup="filterList()" placeholder="🔍 Naam ya number khojnuhos...">
+
     <div class="list-title">Sathi / Member Haru (Click garera bolnuhos):</div>
     <div id="userList">
         <div class="empty">Load hudai cha...</div>
@@ -94,110 +161,92 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-    // Yaha aafno Firebase Config halnuhos (step tala cha)
-const firebaseConfig = {
-    databaseURL: "https://sharingandcaring-9adbe-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    const firebaseConfig = {
+        databaseURL: "https://sharingandcaring-9adbe-default-rtdb.asia-southeast1.firebasedatabase.app/"
     };
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const usersRef = ref(db, 'users');
 
+    let allUsers = [];
+
     // Data Save garne function
     window.addUser = function() {
-        const name = document.getElementById('name').value.trim();
-        let phone = document.getElementById('phone').value.trim().replace(/[^0-9]/g, '');
+        const nameInput = document.getElementById('name');
+        const phoneInput = document.getElementById('phone');
+        const name = nameInput.value.trim();
+        let phone = phoneInput.value.trim().replace(/[^0-9]/g, '');
 
         if (!name || phone.length < 10) {
-            alert("Kripaya sahi Naam ra 10 digit ko Number halnuhos!");
+            alert('Kripaya sahi naam ra 10-digit WhatsApp number halnuhos!');
             return;
         }
 
-        // Yadi agadi 977 chaina bhane aafai thapne
+        // Yadi 977 agadi chhaina bhane aafai thapne
         if (phone.length === 10) {
-            phone = "977" + phone;
+            phone = '977' + phone;
         }
 
         push(usersRef, {
             name: name,
             phone: phone,
-            time: Date.now()
+            timestamp: Date.now()
         }).then(() => {
-            document.getElementById('name').value = '';
-            document.getElementById('phone').value = '';
-            alert("Tapaiko number list ma save bhayo!");
-        }).catch((err) => {
-            alert("Error: " + err.message);
+            nameInput.value = '';
+            phoneInput.value = '';
+        }).catch((error) => {
+            alert('Error: ' + error.message);
         });
     };
 
-    // Real-time ma sabai ko number dekhaune
-   let allUsers = [];
+    // List dekhaune function
+    function renderUserList(list) {
+        const listDiv = document.getElementById('userList');
+        if (!listDiv) return;
 
-function renderUserList(list) {
-    const listDiv = document.getElementById('userList');
-    if (!listDiv) return;
+        if (!list.length) {
+            listDiv.innerHTML = '<div class="empty">Kunai naam ya number bhetiyena.</div>';
+            return;
+        }
 
-    if (!list.length) {
-        listDiv.innerHTML = '<div class="empty">Ahile samma koi add bhayeko chaina.</div>';
-        return;
-    }
-
-    listDiv.innerHTML = list.map(user => `
-        <div class="user-card">
-            <div>
-                <div class="user-name">${user.name}</div>
-                <div class="user-phone">+${user.phone}</div>
-            </div>
-            <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
-        </div>
-    `).join('');
-}
-
-window.filterList = function() {
-    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-    if (!q) {
-        renderUserList(allUsers);
-        return;
-    }
-    const filtered = allUsers.filter(u =>
-        String(u.name || '').toLowerCase().includes(q) ||
-        String(u.phone || '').toLowerCase().includes(q)
-    );
-    renderUserList(filtered);
-};
-
-// Real-time ma sabai ko number dekhaune
-onValue(usersRef, (snapshot) => {
-    if (!snapshot.exists()) {
-        allUsers = [];
-        renderUserList([]);
-        return;
-    }
-    const data = snapshot.val();
-    allUsers = Object.values(data).reverse();
-    renderUserList(allUsers);
-});
-        // Naya add gareko mathi dekhaune
-        const items = Object.values(data).reverse();
-
-        items.forEach(user => {
-            const waLink = `https://wa.me/${user.phone}?text=${encodeURIComponent("Namaste " + user.name + " ji, maile website bata tapaiko number bheteko!")}`;
-            
-            listDiv.innerHTML += `
-                <div class="user-card">
-                    <div class="user-info">
-                        <h4>${escapeHtml(user.name)}</h4>
-                        <p>+${escapeHtml(user.phone)}</p>
-                    </div>
-                    <a href="${waLink}" target="_blank" class="wa-btn">Chat</a>
+        listDiv.innerHTML = list.map(user => `
+            <div class="user-card">
+                <div>
+                    <div class="user-name">${user.name}</div>
+                    <div class="user-phone">+${user.phone}</div>
                 </div>
-            `;
-        });
-    });
-
-    function escapeHtml(text) {
-        return text.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]);
+                <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
+            </div>
+        `).join('');
     }
+
+    // Search/Filter garne function
+    window.filterList = function() {
+        const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+        if (!q) {
+            renderUserList(allUsers);
+            return;
+        }
+        const filtered = allUsers.filter(u =>
+            String(u.name || '').toLowerCase().includes(q) ||
+            String(u.phone || '').toLowerCase().includes(q)
+        );
+        renderUserList(filtered);
+    };
+
+    // Real-time ma sabai ko number dekhaune
+    onValue(usersRef, (snapshot) => {
+        if (!snapshot.exists()) {
+            allUsers = [];
+            renderUserList([]);
+            return;
+        }
+        const data = snapshot.val();
+        allUsers = Object.values(data).reverse();
+        // Search box ma kei lekheko bhaye tehi anusaar filter rakhne
+        window.filterList();
+    });
 </script>
 
 </body>
