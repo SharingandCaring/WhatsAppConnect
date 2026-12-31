@@ -21,14 +21,14 @@
         }
         .container {
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
         }
         .card {
             background: #ffffff;
             border-radius: 14px;
             overflow: hidden;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .header {
             background-color: #075e54;
@@ -48,7 +48,8 @@
             padding: 18px;
         }
         input[type="text"],
-        input[type="tel"] {
+        input[type="tel"],
+        select {
             width: 100%;
             padding: 12px 14px;
             margin-bottom: 12px;
@@ -56,9 +57,11 @@
             border-radius: 8px;
             font-size: 15px;
             outline: none;
+            background: #fff;
             transition: border-color 0.2s;
         }
-        input:focus {
+        input:focus,
+        select:focus {
             border-color: #075e54;
         }
         .add-btn {
@@ -76,21 +79,48 @@
         .add-btn:hover {
             background-color: #064c44;
         }
-        .search-box {
-            width: 100%;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 15px;
-            background-color: #fff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
         }
-        .list-title {
+        .toolbar select {
+            flex: 1 1 200px;
+            margin-bottom: 0;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        .admin-btn {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #075e54;
+            background: #fff;
+            color: #075e54;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .admin-btn.active {
+            background: #075e54;
+            color: #fff;
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
             font-size: 14px;
             font-weight: 700;
-            margin-bottom: 12px;
             color: #333;
+        }
+        .total-badge {
+            background: #e6f4ee;
+            color: #075e54;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
         }
         .user-card {
             background: #ffffff;
@@ -100,7 +130,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap;
         }
         .user-name {
             font-size: 16px;
@@ -112,18 +144,32 @@
             font-size: 13px;
             color: #666;
         }
-        .chat-btn {
-            background-color: #25d366;
-            color: #ffffff;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background-color 0.2s;
+        .actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
         }
-        .chat-btn:hover {
-            background-color: #1ebe57;
+        .btn-action {
+            text-decoration: none;
+            border: none;
+            padding: 7px 11px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+        }
+        .call-btn { background-color: #1d4ed8; }
+        .sms-btn  { background-color: #0f766e; }
+        .chat-btn { background-color: #25d366; }
+        .edit-btn {
+            background-color: #f59e0b;
+            color: #111;
+            display: none;
+        }
+        body.admin-mode .edit-btn {
+            display: inline-block;
         }
         .empty {
             text-align: center;
@@ -143,14 +189,27 @@
         </div>
         <div class="form-body">
             <input type="text" id="name" placeholder="Tapai ko Naam (e.g. Ram Thapa)">
-            <input type="tel" id="phone" placeholder="WhatsApp Number (e.g. 9801000000)">
+            <input type="tel" id="phone" placeholder="WhatsApp Number (e.g. 9841000000)">
             <button class="add-btn" onclick="addUser()">+ List ma Add Garnuhos</button>
         </div>
     </div>
 
-    <input type="text" id="searchInput" class="search-box" onkeyup="filterList()" placeholder="🔍 Naam ya number khojnuhos...">
+    <input type="text" id="searchInput" onkeyup="filterList()" placeholder="🔍 Naam ya number khojnuhos...">
 
-    <div class="list-title">Sathi / Member Haru (Click garera bolnuhos):</div>
+    <div class="toolbar">
+        <select id="sortSelect" onchange="filterList()">
+            <option value="newest">New Entry (Naya Mathi)</option>
+            <option value="oldest">Last Entry (Purano Mathi)</option>
+            <option value="alpha">Alphabetical (A - Z)</option>
+        </select>
+        <button type="button" id="adminBtn" class="admin-btn" onclick="toggleAdminMode()">Admin Edit</button>
+    </div>
+
+    <div class="meta-row">
+        <span>Sathi / Member Haru:</span>
+        <span id="totalCount" class="total-badge">Total: 0 members</span>
+    </div>
+
     <div id="userList">
         <div class="empty">Load hudai cha...</div>
     </div>
@@ -159,7 +218,7 @@
 <!-- Firebase SDK (Free Live Database) -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     const firebaseConfig = {
         databaseURL: "https://sharingandcaring-9adbe-default-rtdb.asia-southeast1.firebasedatabase.app/"
@@ -169,7 +228,8 @@
     const db = getDatabase(app);
     const usersRef = ref(db, 'users');
 
-    const PINNED_PHONE = '9779825944444';
+    const ADMIN_PIN = '2052';
+    let isAdmin = false;
     let allUsers = [];
 
     function normalizePhone(raw) {
@@ -180,19 +240,72 @@
         return digits;
     }
 
-    function isPinnedUser(user) {
-        return String(user.phone || '').replace(/[^0-9]/g, '') === PINNED_PHONE;
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
-    function sortWithPinnedTop(list) {
-        return [...list].sort((a, b) => {
-            const aPinned = isPinnedUser(a) ? 0 : 1;
-            const bPinned = isPinnedUser(b) ? 0 : 1;
-            return aPinned - bPinned;
+    window.toggleAdminMode = function() {
+        if (isAdmin) {
+            isAdmin = false;
+            document.body.classList.remove('admin-mode');
+            const btn = document.getElementById('adminBtn');
+            btn.classList.remove('active');
+            btn.textContent = 'Admin Edit';
+            return;
+        }
+
+        const pin = prompt('Admin PIN halnuhos:');
+        if (pin === null) return;
+        if (pin.trim() !== ADMIN_PIN) {
+            alert('Galat PIN!');
+            return;
+        }
+
+        isAdmin = true;
+        document.body.classList.add('admin-mode');
+        const btn = document.getElementById('adminBtn');
+        btn.classList.add('active');
+        btn.textContent = 'Admin ON (Exit)';
+    };
+
+    window.editUser = function(id) {
+        if (!isAdmin) return;
+        const user = allUsers.find(u => u.id === id);
+        if (!user) return;
+
+        const newNameRaw = prompt('Naya Naam halnuhos:', user.name);
+        if (newNameRaw === null) return;
+        const newName = newNameRaw.trim();
+
+        const newPhoneRaw = prompt('Naya Number halnuhos (e.g. 9841000000 ya 9779841000000):', user.phone);
+        if (newPhoneRaw === null) return;
+        const newPhone = normalizePhone(newPhoneRaw);
+
+        if (!newName || newPhone.length < 10) {
+            alert('Sahi naam ra number halnuhos!');
+            return;
+        }
+
+        const duplicateOther = allUsers.some(u =>
+            u.id !== id && normalizePhone(u.phone) === newPhone
+        );
+        if (duplicateOther) {
+            alert('This number already exists in the list!');
+            return;
+        }
+
+        update(ref(db, `users/${id}`), {
+            name: newName,
+            phone: newPhone
+        }).catch((error) => {
+            alert('Update Error: ' + error.message);
         });
-    }
+    };
 
-    // Data Save garne function
     window.addUser = function() {
         const nameInput = document.getElementById('name');
         const phoneInput = document.getElementById('phone');
@@ -204,9 +317,7 @@
             return;
         }
 
-        const alreadyExists = allUsers.some(u =>
-            String(u.phone || '').replace(/[^0-9]/g, '') === phone
-        );
+        const alreadyExists = allUsers.some(u => normalizePhone(u.phone) === phone);
         if (alreadyExists) {
             alert('This number already exists in the list!');
             return;
@@ -224,9 +335,25 @@
         });
     };
 
-    // List dekhaune function
-    function renderUserList(list) {
+    function sortUsers(list, mode) {
+        const copy = [...list];
+        if (mode === 'alpha') {
+            return copy.sort((a, b) =>
+                String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' })
+            );
+        }
+        if (mode === 'oldest') {
+            return copy.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        }
+        return copy.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    function renderUserList(list, totalFiltered) {
         const listDiv = document.getElementById('userList');
+        const countEl = document.getElementById('totalCount');
+        if (countEl) {
+            countEl.textContent = `Total: ${totalFiltered} members`;
+        }
         if (!listDiv) return;
 
         if (!list.length) {
@@ -234,42 +361,53 @@
             return;
         }
 
-        const ordered = sortWithPinnedTop(list);
-
-        listDiv.innerHTML = ordered.map(user => `
-            <div class="user-card">
-                <div>
-                    <div class="user-name">${user.name}</div>
-                    <div class="user-phone">+${user.phone}</div>
+        listDiv.innerHTML = list.map(user => {
+            const cleanPhone = normalizePhone(user.phone);
+            return `
+                <div class="user-card">
+                    <div>
+                        <div class="user-name">${escapeHtml(user.name)}</div>
+                        <div class="user-phone">+${escapeHtml(cleanPhone)}</div>
+                    </div>
+                    <div class="actions">
+                        <a class="btn-action call-btn" href="tel:+${cleanPhone}">Call</a>
+                        <a class="btn-action sms-btn" href="sms:+${cleanPhone}">SMS</a>
+                        <a class="btn-action chat-btn" href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener">Chat</a>
+                        <button type="button" class="btn-action edit-btn" onclick="editUser('${user.id}')">Edit</button>
+                    </div>
                 </div>
-                <a class="chat-btn" href="https://wa.me/${user.phone}" target="_blank" rel="noopener">Chat</a>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     }
 
-    // Search/Filter garne function
     window.filterList = function() {
         const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-        if (!q) {
-            renderUserList(allUsers);
-            return;
-        }
-        const filtered = allUsers.filter(u =>
-            String(u.name || '').toLowerCase().includes(q) ||
-            String(u.phone || '').toLowerCase().includes(q)
-        );
-        renderUserList(filtered);
+        const sortMode = document.getElementById('sortSelect')?.value || 'newest';
+
+        const filtered = !q
+            ? allUsers
+            : allUsers.filter(u =>
+                String(u.name || '').toLowerCase().includes(q) ||
+                String(u.phone || '').toLowerCase().includes(q)
+            );
+
+        const sorted = sortUsers(filtered, sortMode);
+        renderUserList(sorted, filtered.length);
     };
 
-    // Real-time ma sabai ko number dekhaune
     onValue(usersRef, (snapshot) => {
         if (!snapshot.exists()) {
             allUsers = [];
-            renderUserList([]);
+            window.filterList();
             return;
         }
         const data = snapshot.val();
-        allUsers = sortWithPinnedTop(Object.values(data).reverse());
+        allUsers = Object.entries(data).map(([id, val], idx) => ({
+            id,
+            name: val?.name || '',
+            phone: val?.phone || '',
+            timestamp: val?.timestamp || idx
+        }));
         window.filterList();
     });
 </script>
